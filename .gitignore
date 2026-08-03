@@ -1,0 +1,12 @@
+data/
+*.csv
+results.json
+__pycache__/
+.ipynb_checkpoints/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+tectonic.exe
+tectonic.zip
