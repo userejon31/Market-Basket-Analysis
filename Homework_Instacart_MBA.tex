@@ -2,7 +2,7 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[spanish,english]{babel}
+\usepackage[english]{babel}
 \usepackage{graphicx}
 \usepackage{geometry}
 \usepackage{booktabs}
@@ -30,53 +30,53 @@ Jose Luis Rejon Quintal
 
 \begin{document}
 
-% ===================== PORTADA =====================
+% ===================== COVER =====================
 \begin{titlepage}
 \centering
 \vspace*{0.5cm}
 \includegraphics[width=0.55\textwidth]{logo.png}\\[1.2cm]
 {\LARGE\textbf{Universidad Polit\'{e}cnica de Yucat\'{a}n}}\\[0.8cm]
-{\Large Ingenier\'{i}a en Datos}\\[1.5cm]
+{\Large Data Engineering}\\[1.5cm]
 {\Huge\textbf{Homework: Market Basket Analysis}\\[0.3cm]
 with Instacart}\\[1.2cm]
-{\Large Algoritmo Apriori y reglas de asociaci\'{o}n}\\[1.8cm]
+{\Large Apriori Algorithm and Association Rules}\\[1.8cm]
 
 \begin{tabular}{rl}
-\textbf{Profesor:} & Didier Omar Gamboa Angulo \\[0.4cm]
-\textbf{Integrantes:} & Jorge Enrique Vargas Pech \\
+\textbf{Professor:} & Didier Omar Gamboa Angulo \\[0.4cm]
+\textbf{Team members:} & Jorge Enrique Vargas Pech \\
  & Saul Ruiz Pe\~{n}a \\
  & William Emmanuel Fernandez Castillo \\
  & Jose Luis Rejon Quintal \\[0.4cm]
-\textbf{Fecha:} & \today \\
+\textbf{Date:} & \today \\
 \end{tabular}
 
 \vfill
-{\large M\'{e}rida, Yucat\'{a}n, M\'{e}xico}
+{\large M\'{e}rida, Yucat\'{a}n, Mexico}
 \end{titlepage}
 
 \tableofcontents
 \newpage
 
 % ===================== 1 =====================
-\section{Objetivo}
-Aplicar el algoritmo Apriori en Python para identificar combinaciones frecuentes de pasillos (\textit{aisles}) y reglas de asociaci\'{o}n a partir de pedidos de abarrotes de Instacart. Se construye una muestra reproducible, se eval\'{u}an las reglas con \textit{support}, \textit{confidence} y \textit{lift}, y se propone una recomendaci\'{o}n de negocio justificada.
+\section{Objective}
+Apply the Apriori algorithm in Python to identify frequent aisle combinations and association rules from Instacart grocery orders. A reproducible sample is built, rules are evaluated using \textit{support}, \textit{confidence}, and \textit{lift}, and a justified business recommendation is proposed.
 
-\textbf{Fuente de datos:} Instacart Online Grocery Basket Analysis Dataset.\footnote{\url{https://www.kaggle.com/datasets/yasserh/instacart-online-grocery-basket-analysis-dataset}}
+\textbf{Data source:} Instacart Online Grocery Basket Analysis Dataset.\footnote{\url{https://www.kaggle.com/datasets/yasserh/instacart-online-grocery-basket-analysis-dataset}}
 
-\textbf{Unidad de an\'{a}lisis:} una transacci\'{o}n es el conjunto de pasillos \'{u}nicos presentes en un pedido.
+\textbf{Unit of analysis:} a transaction is the set of unique aisles present in one order.
 
-\textbf{Archivos principales:} \texttt{order\_products\_\_prior.csv}, \texttt{products.csv}, \texttt{aisles.csv}.
+\textbf{Main files:} \texttt{order\_products\_\_prior.csv}, \texttt{products.csv}, \texttt{aisles.csv}.
 
 % ===================== 2 =====================
-\section{Integraci\'{o}n de datos y muestreo reproducible}
+\section{Data Integration and Reproducible Sampling}
 
-\subsection{Carga, claves y fusi\'{o}n}
-Se identificaron las columnas y llaves relevantes y se fusionaron las tablas:
+\subsection{Loading, Keys, and Merging}
+The relevant columns and keys were identified and the tables were merged:
 
 \begin{center}
 \begin{tabular}{p{5.2cm}p{5cm}p{3.2cm}}
 \toprule
-\textbf{Archivo} & \textbf{Columnas} & \textbf{Llaves} \\
+\textbf{File} & \textbf{Columns} & \textbf{Keys} \\
 \midrule
 \texttt{order\_products\_\_prior.csv} & \texttt{order\_id}, \texttt{product\_id} & \texttt{order\_id}, \texttt{product\_id} \\
 \texttt{products.csv} & \texttt{product\_id}, \texttt{product\_name}, \texttt{aisle\_id} & \texttt{product\_id}, \texttt{aisle\_id} \\
@@ -85,64 +85,64 @@ Se identificaron las columnas y llaves relevantes y se fusionaron las tablas:
 \end{tabular}
 \end{center}
 
-Ruta de fusi\'{o}n: \texttt{order\_products} $\rightarrow$ \texttt{products} (por \texttt{product\_id}) $\rightarrow$ \texttt{aisles} (por \texttt{aisle\_id}). El resultado fusionado contiene 32\,434\,489 registros \texttt{order\_products} con nombre de producto y pasillo.
+Merge path: \texttt{order\_products} $\rightarrow$ \texttt{products} (on \texttt{product\_id}) $\rightarrow$ \texttt{aisles} (on \texttt{aisle\_id}). The merged result contains 32\,434\,489 \texttt{order\_products} records with product name and aisle.
 
-\subsection{Muestra reproducible de pedidos completos}
-Se muestrearon valores \'{u}nicos de \texttt{order\_id} con semilla expl\'{\i}cita y se retuvieron \textbf{todos} los productos de esos pedidos.
+\subsection{Reproducible Sample of Complete Orders}
+Unique \texttt{order\_id} values were sampled with an explicit seed, and \textbf{all} products from those orders were retained.
 
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Semilla:} 42
-  \item \textbf{Pedidos disponibles:} 3\,214\,874
-  \item \textbf{Tama\~{n}o de muestra:} 50\,000 pedidos
-  \item \textbf{Filas \texttt{order\_products} en la muestra:} 504\,865
+  \item \textbf{Seed:} 42
+  \item \textbf{Available orders:} 3\,214\,874
+  \item \textbf{Sample size:} 50\,000 orders
+  \item \textbf{\texttt{order\_products} rows in the sample:} 504\,865
 \end{itemize}
 
-\textbf{Justificaci\'{o}n:} la tabla completa supera los 32 millones de filas. Una muestra de 50\,000 pedidos completos (~505\,000 filas) permite estimaciones estables de soporte a nivel de pasillo y es computacionalmente manejable para Apriori en un equipo personal, manteniendo reproducibilidad mediante la semilla 42.
+\textbf{Justification:} the full table exceeds 32 million rows. A sample of 50\,000 complete orders (~505\,000 rows) yields stable aisle-level support estimates and remains computationally manageable for Apriori on a personal computer, while preserving reproducibility through seed 42.
 
-\subsection{Resumen de la muestra}
+\subsection{Sample Summary}
 \begin{table}[H]
 \centering
-\caption{Resumen descriptivo de la muestra.}
+\caption{Descriptive summary of the sample.}
 \begin{tabular}{lr}
 \toprule
-\textbf{M\'{e}trica} & \textbf{Valor} \\
+\textbf{Metric} & \textbf{Value} \\
 \midrule
-Pedidos & 50\,000 \\
-Productos distintos & 29\,207 \\
-Pasillos distintos & 134 \\
-Promedio de pasillos por pedido & 7.27 \\
+Orders & 50\,000 \\
+Distinct products & 29\,207 \\
+Distinct aisles & 134 \\
+Average aisles per order & 7.27 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 % ===================== 3 =====================
-\section{Construcci\'{o}n de transacciones}
+\section{Transaction Construction}
 
-\subsection{Listas de pasillos por pedido}
-Se eliminaron pares duplicados \texttt{order\_id}--\texttt{aisle} y se agrup\'{o} cada pedido como lista de pasillos \'{u}nicos. Se obtuvieron 50\,000 transacciones.
+\subsection{Aisle Lists per Order}
+Duplicate \texttt{order\_id}--\texttt{aisle} pairs were removed and each order was grouped as a list of unique aisles. This produced 50\,000 transactions.
 
-\subsection{Matriz booleana de transacciones}
-Se codific\'{o} la base con \texttt{TransactionEncoder} de \texttt{mlxtend}.
+\subsection{Boolean Transaction Matrix}
+The data were encoded with \texttt{TransactionEncoder} from \texttt{mlxtend}.
 
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Dimensiones:} $50\,000 \times 134$ (pedidos $\times$ pasillos)
-  \item \textbf{Densidad} (proporci\'{o}n de celdas verdaderas): $5.42\%$
+  \item \textbf{Dimensions:} $50\,000 \times 134$ (orders $\times$ aisles)
+  \item \textbf{Density} (proportion of true cells): $5.42\%$
 \end{itemize}
 
-Dado el n\'{u}mero moderado de columnas (134 pasillos), la representaci\'{o}n booleana densa es compacta y compatible con Apriori. La codificaci\'{o}n se verific\'{o} en tres pedidos muestreados (\'{\i}ndices 0, 25\,000 y 49\,999): en los tres casos la lista original de pasillos coincidi\'{o} exactamente con las columnas activas de la matriz.
+Given the moderate number of columns (134 aisles), a dense Boolean representation is compact and compatible with Apriori. Encoding was verified on three sampled orders (indices 0, 25\,000, and 49\,999): in all three cases the original aisle list matched exactly the active columns of the matrix.
 
 % ===================== 4 =====================
-\section{Miner\'{\i}a de itemsets frecuentes}
+\section{Frequent Itemset Mining}
 
-\subsection{Apriori con \texttt{min\_support}\,=\,0.01 y \texttt{max\_len}\,=\,3}
-Se aplic\'{o} Apriori a nivel de pasillo.
+\subsection{Apriori with \texttt{min\_support}\,=\,0.01 and \texttt{max\_len}\,=\,3}
+Apriori was applied at the aisle level.
 
 \begin{table}[H]
 \centering
-\caption{Itemsets frecuentes con soporte m\'{\i}nimo 0.01.}
+\caption{Frequent itemsets with minimum support 0.01.}
 \begin{tabular}{rr}
 \toprule
-\textbf{Tama\~{n}o} & \textbf{Cantidad} \\
+\textbf{Size} & \textbf{Count} \\
 \midrule
 1 & 96 \\
 2 & 831 \\
@@ -155,7 +155,7 @@ Total & 2\,123 \\
 
 \begin{table}[H]
 \centering
-\caption{Diez itemsets con mayor soporte.}
+\caption{Ten itemsets with the highest support.}
 \begin{tabular}{clr}
 \toprule
 \textbf{\#} & \textbf{Itemset} & \textbf{Support} \\
@@ -174,15 +174,15 @@ Total & 2\,123 \\
 \end{tabular}
 \end{table}
 
-\subsection{Segundo umbral de soporte y selecci\'{o}n}
-Se repiti\'{o} el an\'{a}lisis con \texttt{min\_support}\,=\,0.05.
+\subsection{Second Support Threshold and Selection}
+The analysis was repeated with \texttt{min\_support}\,=\,0.05.
 
 \begin{table}[H]
 \centering
-\caption{Comparaci\'{o}n de umbrales de soporte m\'{\i}nimo.}
+\caption{Comparison of minimum-support thresholds.}
 \begin{tabular}{crrrr}
 \toprule
-\textbf{min\_support} & \textbf{Total} & \textbf{Tam.\ 1} & \textbf{Tam.\ 2} & \textbf{Tam.\ 3} \\
+\textbf{min\_support} & \textbf{Total} & \textbf{Size 1} & \textbf{Size 2} & \textbf{Size 3} \\
 \midrule
 0.01 & 2\,123 & 96 & 831 & 1\,196 \\
 0.05 & 151 & 49 & 69 & 33 \\
@@ -190,41 +190,41 @@ Se repiti\'{o} el an\'{a}lisis con \texttt{min\_support}\,=\,0.05.
 \end{tabular}
 \end{table}
 
-\textbf{Selecci\'{o}n justificada:} se eligi\'{o} \textbf{\texttt{min\_support} = 0.01} para generar reglas. El umbral 0.05 reduce dr\'{a}sticamente los itemsets y se concentra en pasillos muy populares (produce, l\'{a}cteos), mientras que 0.01 conserva patrones de frecuencia media con mayor valor de negocio (p.\ ej.\ pasta--salsa, hierbas--verduras), filtrando despu\'{e}s con confianza y lift.
+\textbf{Justified selection:} \textbf{\texttt{min\_support} = 0.01} was chosen for rule generation. The 0.05 threshold sharply reduces the itemsets and concentrates on very popular aisles (produce, dairy), whereas 0.01 retains mid-frequency patterns with higher business value (e.g., pasta--sauce, herbs--vegetables), with confidence and lift applied afterwards as filters.
 
 % ===================== 5 =====================
-\section{Reglas de asociaci\'{o}n y m\'{e}tricas}
+\section{Association Rules and Metrics}
 
-Las m\'{e}tricas utilizadas son:
+The metrics used are:
 \begin{align}
 \mathrm{support}(A \rightarrow B) &= \frac{\mathrm{count}(A \cup B)}{|D|}, \\
 \mathrm{confidence}(A \rightarrow B) &= \frac{\mathrm{count}(A \cup B)}{\mathrm{count}(A)}, \\
 \mathrm{lift}(A \rightarrow B) &= \frac{\mathrm{confidence}(A \rightarrow B)}{\mathrm{support}(B)}.
 \end{align}
 
-\subsection{Generaci\'{o}n de reglas}
-Con los itemsets seleccionados (\texttt{min\_support}\,=\,0.01), confianza m\'{\i}nima 0.30 y filtro \texttt{lift}\,$>\,1$:
+\subsection{Rule Generation}
+From the selected itemsets (\texttt{min\_support}\,=\,0.01), with minimum confidence 0.30 and filter \texttt{lift}\,$>\,1$:
 
 \begin{itemize}[leftmargin=*]
-  \item Reglas con confianza $\ge 0.30$: \textbf{2\,522}
-  \item Reglas con confianza $\ge 0.30$ y lift $> 1$: \textbf{2\,498}
+  \item Rules with confidence $\ge 0.30$: \textbf{2\,522}
+  \item Rules with confidence $\ge 0.30$ and lift $> 1$: \textbf{2\,498}
 \end{itemize}
 
-\subsection{Cinco reglas fuertes y no redundantes}
-\textbf{Criterios de selecci\'{o}n:}
+\subsection{Five Strong, Nonredundant Rules}
+\textbf{Selection criteria:}
 \begin{enumerate}[leftmargin=*]
-  \item Lift $> 1$ y confidence $\ge 0.30$.
-  \item Preferencia por reglas compactas ($\le 2$ \'{i}tems por lado).
-  \item Puntaje multi-m\'{e}trica: $0.4\cdot(\mathrm{lift}/\mathrm{lift}_{\max}) + 0.4\cdot\mathrm{confidence} + 0.2\cdot\mathrm{support}$.
-  \item No redundancia: consecutivos distintos entre las cinco reglas.
+  \item Lift $> 1$ and confidence $\ge 0.30$.
+  \item Preference for compact rules ($\le 2$ items per side).
+  \item Multi-metric score: $0.4\cdot(\mathrm{lift}/\mathrm{lift}_{\max}) + 0.4\cdot\mathrm{confidence} + 0.2\cdot\mathrm{support}$.
+  \item Nonredundancy: distinct consequents across the five rules.
 \end{enumerate}
 
 \begin{table}[H]
 \centering
-\caption{Cinco reglas seleccionadas.}
+\caption{Five selected rules.}
 \begin{tabular}{p{5.6cm}p{4.2cm}ccc}
 \toprule
-\textbf{Antecedente} & \textbf{Consecuente} & \textbf{Sup.} & \textbf{Conf.} & \textbf{Lift} \\
+\textbf{Antecedent} & \textbf{Consequent} & \textbf{Sup.} & \textbf{Conf.} & \textbf{Lift} \\
 \midrule
 \{fresh herbs, soup broth bouillon\} & \{fresh vegetables\} & 0.0138 & 0.9200 & 2.0828 \\
 \{packaged vegetables fruits, pasta sauce\} & \{dry pasta\} & 0.0109 & 0.3375 & 4.8166 \\
@@ -235,23 +235,23 @@ Con los itemsets seleccionados (\texttt{min\_support}\,=\,0.01), confianza m\'{\
 \end{tabular}
 \end{table}
 
-\subsection{Verificaci\'{o}n manual de una regla}
-Regla verificada: $\{fresh\ herbs,\ soup\ broth\ bouillon\} \rightarrow \{fresh\ vegetables\}$.
+\subsection{Manual Verification of One Rule}
+Verified rule: $\{fresh\ herbs,\ soup\ broth\ bouillon\} \rightarrow \{fresh\ vegetables\}$.
 
-Con $|D|=50\,000$:
+With $|D|=50\,000$:
 \begin{itemize}[leftmargin=*]
   \item $\mathrm{count}(A)=750$, $\mathrm{count}(B)=22\,086$, $\mathrm{count}(A\cup B)=690$
-  \item Support manual $=690/50000=0.0138$
-  \item Confidence manual $=690/750=0.9200$
-  \item Lift manual $=0.9200/(22086/50000)=2.0828$
+  \item Manual support $=690/50000=0.0138$
+  \item Manual confidence $=690/750=0.9200$
+  \item Manual lift $=0.9200/(22086/50000)=2.0828$
 \end{itemize}
 
 \begin{table}[H]
 \centering
-\caption{Comparaci\'{o}n manual vs.\ \texttt{mlxtend}.}
+\caption{Manual vs.\ \texttt{mlxtend} comparison.}
 \begin{tabular}{lccc}
 \toprule
-\textbf{M\'{e}trica} & \textbf{Manual} & \textbf{Biblioteca} & \textbf{|Diff|} \\
+\textbf{Metric} & \textbf{Manual} & \textbf{Library} & \textbf{|Diff|} \\
 \midrule
 Support & 0.0138 & 0.0138 & 0 \\
 Confidence & 0.9200 & 0.9200 & 0 \\
@@ -260,40 +260,40 @@ Lift & 2.0828 & 2.0828 & 0 \\
 \end{tabular}
 \end{table}
 
-Los resultados coinciden exactamente, lo que valida la implementaci\'{o}n.
+The results match exactly, which validates the implementation.
 
 % ===================== 6 =====================
-\section{Interpretaci\'{o}n y recomendaci\'{o}n de negocio}
+\section{Interpretation and Business Recommendation}
 
-\subsection{Interpretaci\'{o}n de las reglas seleccionadas}
+\subsection{Interpretation of the Selected Rules}
 \begin{enumerate}[leftmargin=*]
   \item \textbf{\{fresh herbs, soup broth bouillon\} $\rightarrow$ \{fresh vegetables\}.}
-  Soporte moderado (~1.4\%), confianza muy alta (92\%) y lift $\approx 2.08$: quien compra hierbas y caldo casi siempre tambi\'{e}n adquiere verduras frescas; la asociaci\'{o}n supera claramente la independencia.
+  Moderate support (~1.4\%), very high confidence (92\%), and lift $\approx 2.08$: shoppers who buy herbs and broth almost always also purchase fresh vegetables; the association clearly exceeds independence.
 
   \item \textbf{\{packaged vegetables fruits, pasta sauce\} $\rightarrow$ \{dry pasta\}.}
-  Confianza m\'{a}s baja (~34\%) pero el lift m\'{a}s alto (~4.82): la co-ocurrencia de salsa y produce empaquetado eleva fuertemente la probabilidad de pasta seca respecto al baseline.
+  Lower confidence (~34\%) but the highest lift (~4.82): co-occurrence of sauce and packaged produce strongly raises the probability of dry pasta relative to the baseline.
 
   \item \textbf{\{baby food formula, packaged vegetables fruits\} $\rightarrow$ \{fresh fruits\}.}
-  Aparece en ~2\% de pedidos, con alta confianza (~88\%) y lift $>1$: hogares que compran f\'{o}rmula infantil y produce empaquetado suelen incluir fruta fresca.
+  Appears in ~2\% of orders, with high confidence (~88\%) and lift $>1$: households buying baby formula and packaged produce tend to include fresh fruit.
 
   \item \textbf{\{fresh herbs\} $\rightarrow$ \{fresh fruits, fresh vegetables\}.}
-  Relativamente frecuente (soporte ~5.9\%), confianza s\'{o}lida (~65\%) y lift $\approx 2.07$: las hierbas se\~{n}alan un carrito rico en produce fresco.
+  Relatively frequent (support ~5.9\%), solid confidence (~65\%), and lift $\approx 2.07$: herbs signal a cart rich in fresh produce.
 
   \item \textbf{\{fresh vegetables, spices seasonings\} $\rightarrow$ \{fresh herbs\}.}
-  Confianza ~33\% pero lift alto (~3.64): especias junto con verduras aumentan de forma notable la probabilidad de comprar hierbas frescas.
+  Confidence ~33\% but high lift (~3.64): spices together with vegetables notably increase the probability of buying fresh herbs.
 \end{enumerate}
 
-\subsection{Acci\'{o}n de negocio y limitaci\'{o}n}
-\textbf{Regla elegida:} $\{fresh\ herbs,\ soup\ broth\ bouillon\} \rightarrow \{fresh\ vegetables\}$.
+\subsection{Business Action and Limitation}
+\textbf{Selected rule:} $\{fresh\ herbs,\ soup\ broth\ bouillon\} \rightarrow \{fresh\ vegetables\}$.
 
-\textbf{Acci\'{o}n concreta:} en la app de Instacart (o en la g\'{o}ndola f\'{\i}sica), activar una recomendaci\'{o}n de \textit{cross-selling} / cup\'{o}n de bundle: cuando el cliente agregue art\'{\i}culos de \textit{fresh herbs} y \textit{soup broth bouillon}, sugerir verduras frescas (``Completa tu kit de sopa'') o acercar ese pasillo en el recorrido de compra.
+\textbf{Concrete action:} in the Instacart app (or on the physical shelf), trigger a \textit{cross-selling} recommendation / bundle coupon: when the customer adds items from \textit{fresh herbs} and \textit{soup broth bouillon}, suggest fresh vegetables (``Complete your soup kit'') or place that aisle closer in the shopping path.
 
-\textbf{Justificaci\'{o}n con m\'{e}tricas:} la confianza de 0.92 hace fiable la recomendaci\'{o}n en este segmento; el lift $\approx 2.08$ indica que el v\'{\i}nculo no se explica s\'{o}lo por la popularidad general de las verduras; el soporte $\approx 1.4\%$ cubre cientos de pedidos en la muestra ($\mathrm{count}(A\cup B)=690$), volumen suficiente para una campa\~{n}a focalizada.
+\textbf{Metric-based justification:} confidence of 0.92 makes the recommendation reliable in this segment; lift $\approx 2.08$ shows the link is not explained solely by the general popularity of vegetables; support $\approx 1.4\%$ covers hundreds of orders in the sample ($\mathrm{count}(A\cup B)=690$), enough volume for a focused campaign.
 
-\textbf{Limitaci\'{o}n:} el an\'{a}lisis es a nivel de pasillo sobre una muestra de 50\,000 pedidos \textit{prior}, por lo que ignora marca, precio, promociones y efectos temporales. Los hallazgos pueden no transferirse directamente a decisiones a nivel SKU ni a otro mercado geogr\'{a}fico.
+\textbf{Limitation:} the analysis is aisle-level on a sample of 50\,000 \textit{prior} orders, so it ignores brand, price, promotions, and temporal effects. Findings may not transfer directly to SKU-level decisions or to another geographic market.
 
 % ===================== 7 =====================
-\section{Conclusiones}
-Se construy\'{o} una muestra reproducible de 50\,000 pedidos Instacart, se modelaron transacciones a nivel de pasillo y se minaron itemsets frecuentes con Apriori. Tras comparar umbrales de soporte 0.01 y 0.05, se generaron reglas con confianza m\'{\i}nima 0.30 y lift $>1$, de las cuales se seleccionaron cinco reglas fuertes no redundantes usando un criterio multi-m\'{e}trica. La verificaci\'{o}n manual de support, confidence y lift coincidi\'{o} con \texttt{mlxtend}. Finalmente, se propuso una acci\'{o}n de cross-selling basada en la regla hierbas\,+\,caldo $\rightarrow$ verduras frescas, reconociendo las limitaciones del an\'{a}lisis categ\'{o}rico sobre una muestra.
+\section{Conclusions}
+A reproducible sample of 50\,000 Instacart orders was built, aisle-level transactions were modeled, and frequent itemsets were mined with Apriori. After comparing support thresholds 0.01 and 0.05, rules were generated with minimum confidence 0.30 and lift $>1$, from which five strong nonredundant rules were selected using a multi-metric criterion. Manual verification of support, confidence, and lift matched \texttt{mlxtend}. Finally, a cross-selling action was proposed based on the herbs\,+\,broth $\rightarrow$ fresh vegetables rule, while acknowledging the limitations of a categorical analysis on a sample.
 
 \end{document}
